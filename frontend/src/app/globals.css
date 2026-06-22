@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 218 60% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 218 60% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 218 60% 10%;
+    --primary: 43 70% 47%;
+    --primary-foreground: 218 60% 10%;
+    --secondary: 176 48% 46%;
+    --secondary-foreground: 218 60% 10%;
+    --muted: 210 30% 94%;
+    --muted-foreground: 218 20% 45%;
+    --accent: 12 68% 63%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 12 68% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 176 48% 46%;
+    --success-foreground: 218 60% 10%;
+    --border: 210 25% 88%;
+    --input: 210 25% 88%;
+    --ring: 43 70% 47%;
+    --radius: 0.75rem;
+
+    --navy: #0a1628;
+    --brass: #c9a227;
+    --seafoam: #3dafa8;
+    --coral: #e07a5f;
+  }
+
+  .dark {
+    --background: 218 60% 6%;
+    --foreground: 210 30% 95%;
+    --card: 218 50% 10%;
+    --card-foreground: 210 30% 95%;
+    --popover: 218 50% 10%;
+    --popover-foreground: 210 30% 95%;
+    --primary: 43 70% 52%;
+    --primary-foreground: 218 60% 6%;
+    --secondary: 176 48% 40%;
+    --secondary-foreground: 210 30% 95%;
+    --muted: 218 40% 14%;
+    --muted-foreground: 210 20% 60%;
+    --accent: 12 68% 58%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 12 68% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 176 48% 42%;
+    --success-foreground: 210 30% 95%;
+    --border: 218 30% 18%;
+    --input: 218 30% 18%;
+    --ring: 43 70% 52%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply border border-border/60 bg-card/80 backdrop-blur-md shadow-sm;
+  }
+
+  .nautical-hero {
+    @apply relative overflow-hidden;
+    background: linear-gradient(135deg, #0a1628 0%, #152238 40%, #1a3a4a 70%, #0a1628 100%);
+  }
+
+  .nautical-hero::before {
+    content: '';
+    @apply absolute inset-0 bg-wave-pattern opacity-60;
+    background-size: 200px 40px;
+    animation: wave-drift 20s linear infinite;
+  }
+
+  .nautical-hero::after {
+    content: '';
+    @apply absolute inset-0;
+    background: radial-gradient(ellipse at 70% 20%, rgba(61, 175, 168, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 20% 80%, rgba(201, 162, 39, 0.1) 0%, transparent 50%);
+  }
+
+  .hero-glass {
+    @apply relative rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-xl;
+  }
+
+  .brass-underline {
+    @apply relative;
+  }
+
+  .brass-underline::after {
+    content: '';
+    @apply absolute -bottom-1 left-0 h-0.5 w-full rounded-full bg-brass;
+  }
+
+  .input-field {
+    @apply flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass/50;
+  }
+
+  .data-table {
+    @apply w-full text-sm;
+  }
+
+  .data-table thead tr {
+    @apply border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground;
+  }
+
+  .data-table th {
+    @apply pb-3 pr-4 font-medium;
+  }
+
+  .data-table td {
+    @apply py-3 pr-4;
+  }
+
+  .data-table tbody tr {
+    @apply border-b border-border/50 transition-colors hover:bg-muted/30;
+  }
+
+  .modal-overlay {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4 backdrop-blur-sm;
+  }
+
+  .modal-content {
+    @apply glass-card max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl p-6 shadow-2xl;
+  }
+
+  .berth-grid-card {
+    @apply glass-card rounded-xl p-4 transition-all hover:shadow-md hover:border-brass/30;
+  }
+
+  .stat-card {
+    @apply glass-card rounded-xl p-5;
+  }
+}
+
+@keyframes wave-drift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}

@@ -1,0 +1,14 @@
+.env
+.env.local
+.env.production
+!.env.example
+
+node_modules/
+backend/node_modules/
+backend/dist/
+backend/coverage/
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.vercel

@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Marina {
+  id          String   @id @default(uuid())
+  name        String
+  address     String   @default("")
+  city        String   @default("")
+  region      String   @default("")
+  phone       String   @default("")
+  email       String   @default("")
+  berthCount  Int      @default(0)
+  season      String   @default("summer")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users              User[]
+  owners             Owner[]
+  berths             Berth[]
+  vessels            Vessel[]
+  mooringContracts   MooringContract[]
+  maintenanceTasks   MaintenanceTask[]
+  fuelLogs           FuelLog[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  role         UserRole @default(dock_staff)
+  specialty    String   @default("")
+  marinaId     String
+  marina       Marina   @relation(fields: [marinaId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+enum UserRole {
+  admin
+  dock_master
+  dock_staff
+  accountant
+}
+
+model Owner {
+  id        String   @id @default(uuid())
+  fullName  String
+  phone     String
+  email     String   @default("")
+  address   String   @default("")
+  taxId     String   @default("")
+  notes     String   @default("")
+  marinaId  String
+  marina    Marina   @relation(fields: [marinaId], references: [id])
+  vessels   Vessel[]
+  contracts MooringContract[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum BerthType {
+  fixed
+  floating
+  mooring_buoy
+  dry_stack
+}
+
+enum BerthStatus {
+  available
+  occupied
+  reserved
+  maintenance
+}
+
+model Berth {
+  id           String      @id @default(uuid())
+  code         String
+  pier         String      @default("")
+  lengthM      Float       @default(0)
+  widthM       Float       @default(0)
+  maxDraftM    Float       @default(0)
+  type         BerthType   @default(fixed)
+  status       BerthStatus @default(available)
+  monthlyRate  Float       @default(0)
+  powerAmps    Int         @default(0)
+  waterSupply  Boolean     @default(false)
+  notes        String      @default("")
+  marinaId     String
+  marina       Marina      @relation(fields: [marinaId], references: [id])
+  contracts    MooringContract[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([marinaId, code])
+}
+
+enum VesselType {
+  motor_yacht
+  sailing_yacht
+  catamaran
+  fishing_boat
+  dinghy
+}
+
+enum VesselStatus {
+  moored
+  at_sea
+  maintenance
+  dry_dock
+}
+
+model Vessel {
+  id           String       @id @default(uuid())
+  name         String
+  registration String       @default("")
+  type         VesselType   @default(motor_yacht)
+  lengthM      Float        @default(0)
+  beamM        Float        @default(0)
+  draftM       Float        @default(0)
+  status       VesselStatus @default(moored)
+  flag         String       @default("TR")
+  notes        String       @default("")
+  ownerId      String
+  owner        Owner        @relation(fields: [ownerId], references: [id])
+  marinaId     String
+  marina       Marina       @relation(fields: [marinaId], references: [id])
+  contracts    MooringContract[]
+  maintenance  MaintenanceTask[]
+  fuelLogs     FuelLog[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+enum ContractStatus {
+  draft
+  active
+  expiring
+  expired
+  cancelled
+}
+
+model MooringContract {
+  id            String         @id @default(uuid())
+  startDate     DateTime
+  endDate       DateTime
+  status        ContractStatus @default(active)
+  monthlyFee    Float          @default(0)
+  depositPaid   Float          @default(0)
+  autoRenew     Boolean        @default(true)
+  notes         String         @default("")
+  ownerId       String
+  owner         Owner          @relation(fields: [ownerId], references: [id])
+  berthId       String
+  berth         Berth          @relation(fields: [berthId], references: [id])
+  vesselId      String?
+  vessel        Vessel?        @relation(fields: [vesselId], references: [id])
+  marinaId      String
+  marina        Marina         @relation(fields: [marinaId], references: [id])
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+enum MaintenanceType {
+  hull_cleaning
+  engine_service
+  electrical
+  rigging
+  painting
+  safety_inspection
+}
+
+enum MaintenanceStatus {
+  scheduled
+  in_progress
+  completed
+  cancelled
+}
+
+model MaintenanceTask {
+  id          String            @id @default(uuid())
+  scheduledAt DateTime
+  type        MaintenanceType   @default(hull_cleaning)
+  status      MaintenanceStatus @default(scheduled)
+  technician  String            @default("")
+  cost        Float             @default(0)
+  notes       String            @default("")
+  vesselId    String
+  vessel      Vessel            @relation(fields: [vesselId], references: [id])
+  marinaId    String
+  marina      Marina            @relation(fields: [marinaId], references: [id])
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+enum FuelType {
+  diesel
+  gasoline
+  lpg
+}
+
+model FuelLog {
+  id          String   @id @default(uuid())
+  deliveredAt DateTime
+  fuelType    FuelType @default(diesel)
+  liters      Float    @default(0)
+  pricePerLiter Float  @default(0)
+  totalCost   Float    @default(0)
+  pumpNumber  String   @default("")
+  notes       String   @default("")
+  vesselId    String
+  vessel      Vessel   @relation(fields: [vesselId], references: [id])
+  marinaId    String
+  marina      Marina   @relation(fields: [marinaId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

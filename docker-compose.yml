@@ -1,0 +1,35 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: anchordock
+      POSTGRES_PASSWORD: anchordock123
+      POSTGRES_DB: anchordock
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "4542:4542"
+    environment:
+      DATABASE_URL: postgresql://anchordock:anchordock123@postgres:5432/anchordock?schema=public
+      JWT_SECRET: anchordock-dev-secret
+      FRONTEND_URL: http://localhost:3542
+      PORT: 4542
+    depends_on:
+      - postgres
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3542:3542"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4542/api
+
+volumes:
+  pgdata:
